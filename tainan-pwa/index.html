@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>府城饕客地圖 | 台南美食經典指南 Tainan Food Guide</title>
+    <meta name="description" content="彙整在地老饕私藏店家、熱門排隊經典與傳統小吃，帶您用味蕾深度探索台南府城的極緻甘甜與人情味。">
+
+    <!-- ===== PWA (Progressive Web App) 相關設定 ===== -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#9E2A2B">
+    <meta name="background-color" content="#FFF9F2">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- iOS PWA 支援 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="府城饕客">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+    <link rel="shortcut icon" href="icons/favicon.png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JQEE2PLNR8"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-JQEE2PLNR8');
+    </script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts & FontAwesome CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tainan: {
+                            red: '#9E2A2B',
+                            gold: '#D4AF37',
+                            cream: '#FFF9F2',
+                            dark: '#2B1E1A',
+                            accent: '#E05A47'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFF9F2;
+            color: #2B1E1A;
+        }
+        .hero-pattern {
+            background-color: #2b1e1a;
+            background-image: radial-gradient(#d4af37 0.75px, transparent 0.75px), radial-gradient(#d4af37 0.75px, #2b1e1a 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            opacity: 0.95;
+        }
+        .custom-shadow {
+            box-shadow: 0 10px 25px -5px rgba(158, 42, 43, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col antialiased selection:bg-tainan-red selection:text-white">
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-amber-900/10 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group" onclick="trackGAEvent('click_logo', 'Header')">
+                    <div class="w-11 h-11 rounded-full bg-tainan-red text-amber-300 flex items-center justify-center text-xl font-serif font-bold shadow-md group-hover:scale-105 transition-transform">
+                        府
+                    </div>
+                    <div>
+                        <span class="font-serif text-2xl font-bold tracking-tight text-tainan-dark block leading-none">府城饕客</span>
+                        <span class="text-xs font-semibold tracking-widest text-tainan-red uppercase">Tainan Food Map</span>
+                    </div>
+                </a>
+
+                <!-- Actions / Controls -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <!-- PWA Install Button (hidden until installable) -->
+                    <button id="installAppBtn" onclick="installPWA()" class="hidden items-center gap-2 bg-tainan-dark hover:bg-black text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-md transition-all transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">安裝App</span>
+                    </button>
+
+                    <!-- Random Food Picker Button -->
+                    <button onclick="openRandomPickerModal()" class="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-md transition-all transform hover:-translate-y-0.5">
+                        <i class="fa-solid font-bold fa-dice-five animate-spin-slow"></i>
+                        <span class="hidden sm:inline">今天吃什麼？</span>
+                    </button>
+
+                    <!-- Favorites Drawer Button -->
+                    <button onclick="toggleFavoritesView()" class="relative p-2.5 text-tainan-dark hover:text-tainan-red transition-colors rounded-full hover:bg-amber-100/50">
+                        <i class="fa-regular fa-bookmark text-xl"></i>
+                        <span id="favCountBadge" class="absolute top-1 right-1 bg-tainan-red text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center opacity-0 transition-opacity">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="relative hero-pattern text-white py-16 lg:py-24 overflow-hidden border-b-4 border-tainan-gold">
+        <div class="absolute inset-0 bg-gradient-to-t from-tainan-dark via-transparent to-black/40"></div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <span class="inline-block bg-tainan-gold/20 text-tainan-gold border border-tainan-gold/30 rounded-full px-4 py-1 text-xs font-bold tracking-widest uppercase mb-4">
+                全台美食之都 · 經典道地古早味
+            </span>
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-wide leading-tight mb-6">
+                穿梭百年巷弄，品嚐台南美味
+            </h1>
+            <p class="text-amber-100/80 text-base sm:text-lg max-w-2xl mx-auto mb-8 font-light">
+                彙整在地老饕私藏店家、熱門排隊經典與傳統小吃。帶您用味蕾深度探索府城的極緻甘甜與人情味。
+            </p>
+
+            <!-- Search Bar Component -->
+            <div class="max-w-xl mx-auto relative shadow-2xl rounded-2xl">
+                <div class="relative flex items-center">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 text-amber-900/40 text-lg"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        oninput="handleSearch()"
+                        placeholder="搜尋店家、菜單或區域 (如：牛肉湯、安平區、碗粿)..." 
+                        class="w-full pl-12 pr-12 py-4 rounded-2xl bg-white text-tainan-dark placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-tainan-gold/50 shadow-inner text-sm sm:text-base"
+                    />
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-4 text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <!-- Category Filter Tabs -->
+        <div class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar">
+            <button onclick="filterCategory('all', this)" class="category-btn active bg-tainan-red text-white px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap shadow-sm hover:opacity-90 transition-all">
+                全部美食
+            </button>
+            <button onclick="filterCategory('beef', this)" class="category-btn bg-white text-tainan-dark border border-amber-900/10 px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap hover:bg-amber-100/50 transition-all">
+                🍲 熱騰騰湯品
+            </button>
+            <button onclick="filterCategory('noodle', this)" class="category-btn bg-white text-tainan-dark border border-amber-900/10 px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap hover:bg-amber-100/50 transition-all">
+                🍜 傳統麵飯
+            </button>
+            <button onclick="filterCategory('snack', this)" class="category-btn bg-white text-tainan-dark border border-amber-900/10 px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap hover:bg-amber-100/50 transition-all">
+                🥠 經典小吃
+            </button>
+            <button onclick="filterCategory('dessert', this)" class="category-btn bg-white text-tainan-dark border border-amber-900/10 px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap hover:bg-amber-100/50 transition-all">
+                🍧 冰品甜點
+            </button>
+        </div>
+
+        <!-- Section Info Header -->
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="font-serif text-2xl font-bold text-tainan-dark flex items-center gap-2">
+                <span class="w-2 h-6 bg-tainan-red rounded-full inline-block"></span>
+                <span id="sectionTitle">精選台南美食</span>
+            </h2>
+            <span id="resultCount" class="text-sm font-medium text-amber-900/60">共 8 間熱門店家</span>
+        </div>
+
+        <!-- Food Cards Grid -->
+        <div id="foodGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Dynamic Content loaded by JS -->
+        </div>
+
+        <!-- Empty Search Result View -->
+        <div id="emptyView" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-amber-900/20 my-8">
+            <i class="fa-solid fa-utensils text-5xl text-amber-900/20 mb-4"></i>
+            <h3 class="text-lg font-bold text-tainan-dark mb-1">找不到相關美食</h3>
+            <p class="text-sm text-gray-500 mb-4">嘗試搜尋其他關鍵字或變更分類</p>
+            <button onclick="resetFilters()" class="bg-tainan-red text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-red-800 transition">
+                重設所有條件
+            </button>
+        </div>
+    </main>
+
+    <!-- Food Detail Modal -->
+    <div id="detailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative animate-fade-in">
+            <!-- Modal Close Button -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 bg-white/80 hover:bg-white text-tainan-dark w-10 h-10 rounded-full flex items-center justify-center shadow-md transition">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <!-- Modal Image Header -->
+            <div class="relative h-64 w-full bg-gray-100">
+                <img id="modalImg" src="" alt="Food" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-6 right-6 text-white">
+                    <span id="modalCategory" class="bg-tainan-gold text-tainan-dark text-xs font-bold px-2.5 py-1 rounded-md mb-2 inline-block"></span>
+                    <h3 id="modalTitle" class="font-serif text-3xl font-bold"></h3>
+                </div>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Rating & District -->
+                <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+                    <div class="flex items-center gap-1 text-amber-500">
+                        <i class="fa-solid fa-star"></i>
+                        <span id="modalRating" class="font-bold text-tainan-dark text-lg ml-1"></span>
+                        <span class="text-xs text-gray-400 font-normal">(老饕好評)</span>
+                    </div>
+                    <span id="modalDistrict" class="text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1 rounded-full"></span>
+                </div>
+
+                <!-- Story / Description -->
+                <div>
+                    <h4 class="font-bold text-tainan-dark mb-2 text-sm uppercase tracking-wider text-amber-900/60">美食特色簡介</h4>
+                    <p id="modalDesc" class="text-gray-600 text-sm sm:text-base leading-relaxed"></p>
+                </div>
+
+                <!-- Must-Try Signature Dishes -->
+                <div class="bg-tainan-cream p-4 rounded-2xl border border-amber-900/10">
+                    <h4 class="font-bold text-tainan-red text-sm mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-fire"></i> 店內招牌必點
+                    </h4>
+                    <p id="modalSignature" class="text-tainan-dark font-medium text-sm sm:text-base"></p>
+                </div>
+
+                <!-- Info Grid (Address, Hours) -->
+                <div class="space-y-3 text-sm text-gray-600">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-location-dot text-tainan-red mt-1"></i>
+                        <div class="flex-1">
+                            <span class="font-bold text-tainan-dark block">店家地址</span>
+                            <span id="modalAddress"></span>
+                            <button onclick="copyAddress()" class="ml-2 text-xs text-tainan-red hover:underline font-semibold">
+                                <i class="fa-regular fa-copy"></i> 複製地址
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fa-regular fa-clock text-tainan-red mt-1"></i>
+                        <div>
+                            <span class="font-bold text-tainan-dark block">營業時間</span>
+                            <span id="modalHours"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-2">
+                    <a id="modalMapBtn" href="#" target="_blank" onclick="trackGAEvent('click_google_maps', 'Modal')" class="w-full bg-tainan-dark hover:bg-black text-white py-3.5 rounded-2xl text-center font-semibold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+                        <i class="fa-solid fa-map-location-dot"></i> 開啟 Google 地圖導航
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Random Food Generator Modal -->
+    <div id="randomModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl relative">
+            <button onclick="closeRandomModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            
+            <div class="w-20 h-20 bg-amber-100 text-tainan-red rounded-full flex items-center justify-center text-4xl mx-auto mb-4 border-2 border-tainan-gold">
+                <i class="fa-solid fa-dice animate-bounce"></i>
+            </div>
+            
+            <h3 class="font-serif text-2xl font-bold text-tainan-dark mb-2">今天吃什麼呢？</h3>
+            <p class="text-sm text-gray-500 mb-6">讓府城美食指針為您推薦老饕首選！</p>
+
+            <div id="randomDisplay" class="bg-tainan-cream border-2 border-dashed border-amber-900/20 rounded-2xl p-6 mb-6 min-h-[120px] flex flex-col items-center justify-center">
+                <span class="text-gray-400 text-sm">按下下方按鈕開始抽籤</span>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="spinRandomFood()" class="flex-1 bg-tainan-red hover:bg-red-800 text-white font-bold py-3 rounded-xl shadow-md transition">
+                    🎲 開始抽籤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-tainan-dark text-white text-sm px-5 py-3 rounded-2xl shadow-2xl border border-tainan-gold/30 flex items-center gap-3 transform translate-y-20 opacity-0 transition-all z-50">
+        <i class="fa-solid fa-circle-check text-tainan-gold"></i>
+        <span id="toastMsg">訊息通知</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-tainan-dark text-white/70 py-12 border-t-4 border-tainan-red mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start gap-2 mb-2">
+                        <span class="font-serif font-bold text-xl text-white">府城饕客地圖</span>
+                        <span class="text-xs bg-tainan-red text-white px-2 py-0.5 rounded font-mono">GA4 Embedded</span>
+                    </div>
+                    <p class="text-xs text-gray-400">專為美食愛好者設計的台南經典小吃指南網站</p>
+                </div>
+                <div class="text-xs text-center md:text-right text-gray-500">
+                    <p>© 2026 府城美食地圖 版權所有</p>
+                    <p class="mt-1">Google Analytics ID: <span class="font-mono text-amber-400/80">G-JQEE2PLNR8</span></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- GA4 Custom Event Tracking Helper ---
+        function trackGAEvent(eventName, category, label = '', value = 0) {
+            if (typeof gtag === 'function') {
+                gtag('event', eventName, {
+                    'event_category': category,
+                    'event_label': label,
+                    'value': value
+                });
+                console.log(`[GA4 Event]: ${eventName}`, { category, label, value });
+            }
+        }
+
+        // --- Tainan Food Dataset ---
+        const foodData = [
+            {
+                id: '1',
+                title: '文章牛肉湯',
+                category: 'beef',
+                categoryName: '熱騰騰湯品',
+                district: '安平區',
+                rating: 4.6,
+                image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80',
+                desc: '台南牛肉湯代表名店之一！選用每日凌晨現宰溫體牛肉，淋上高溫滾燙大骨高湯，肉質呈現誘人粉紅色澤，入口鮮嫩甘甜。',
+                signature: '招牌牛肉湯、牛肉燥飯、芥藍炒牛肉',
+                address: '台南市安平區建平路577號',
+                hours: '10:30 - 02:00 (週一公休)'
+            },
+            {
+                id: '2',
+                title: '阿堂鹹粥',
+                category: 'noodle',
+                categoryName: '傳統麵飯',
+                district: '中西區',
+                rating: 4.3,
+                image: 'https://images.unsplash.com/photo-1516100882582-96c3a05fe590?auto=format&fit=crop&w=800&q=80',
+                desc: '傳承三代的府城經典早午餐！以虱目魚骨熬煮精華湯底，加入新鮮虱目魚肉、土魠魚肉與蚵仔，飯粒吸滿鮮甜海味。',
+                signature: '煎魚肚、綜合鹹粥、老油條',
+                address: '台南市中西區西門路一段728號',
+                hours: '05:00 - 12:30 (週二公休)'
+            },
+            {
+                id: '3',
+                title: '富盛號碗粿',
+                category: 'snack',
+                categoryName: '經典小吃',
+                district: '中西區',
+                rating: 4.5,
+                image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=800&q=80',
+                desc: '創立於1947年的永樂市場老字號！採用在來米漿搭配黑豬肉、蝦仁、香菇，淋上特製黑豆醬油與蒜泥，口感Q彈紮實。',
+                signature: '古早味碗粿、魚羹',
+                address: '台南市中西區民族路三段11號',
+                hours: '07:00 - 17:30 (週四公休)'
+            },
+            {
+                id: '4',
+                title: '莉莉水果店',
+                category: 'dessert',
+                categoryName: '冰品甜點',
+                district: '中西區',
+                rating: 4.4,
+                image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=800&q=80',
+                desc: '鄰近孔廟的70年老字號水果冰店。選用全台優質當季新鮮水果，搭配清涼古早味刨冰，是台南炎炎夏日的解暑聖地。',
+                signature: '水果水果冰、蕃茄沾醬（特製薑汁醬油）、布丁',
+                address: '台南市中西區府前路一段199號',
+                hours: '11:00 - 22:00 (週一公休)'
+            },
+            {
+                id: '5',
+                title: '阿江炒鱔魚',
+                category: 'noodle',
+                categoryName: '傳統麵飯',
+                district: '中西區',
+                rating: 4.5,
+                image: 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?auto=format&fit=crop&w=800&q=80',
+                desc: '深夜食堂般的傳奇炒鱔魚店家！老闆在大火狂飆的鍋氣中熟練翻炒，鱔魚鮮爽脆口，意麵吸飽酸甜濃郁的大熱芡汁。',
+                signature: '乾炒鱔魚意麵、生炒鱔魚',
+                address: '台南市中西區民族路三段89號',
+                hours: '17:00 - 00:00'
+            },
+            {
+                id: '6',
+                title: '邱家小卷米粉',
+                category: 'snack',
+                categoryName: '經典小吃',
+                district: '中西區',
+                rating: 4.2,
+                image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80',
+                desc: '國華街排隊狂熱景點！使用當日新鮮小卷現煮，湯頭純天然甘甜不加過多調味，搭配獨特的粗米粉，口感彈牙鮮美。',
+                signature: '小卷米粉、小卷湯',
+                address: '台南市中西區中華西路二段308號',
+                hours: '11:00 - 17:00 (週一公休)'
+            },
+            {
+                id: '7',
+                title: '同記安平豆花',
+                category: 'dessert',
+                categoryName: '冰品甜點',
+                district: '安平區',
+                rating: 4.6,
+                image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
+                desc: '安平必訪半世紀豆花名店！傳統黃豆遵循古法純手工煉製，豆花質地綿密細緻、入口即化，帶有淡淡天然豆香味。',
+                signature: '紅豆傳統豆花、黑豆豆花、竹炭豆花',
+                address: '台南市安平區安北路141號',
+                hours: '09:00 - 23:00'
+            },
+            {
+                id: '8',
+                title: '牛肉湯錦（阿村第二代牛肉湯）',
+                category: 'beef',
+                categoryName: '熱騰騰湯品',
+                district: '中西區',
+                rating: 4.7,
+                image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80',
+                desc: '保安路老饕口袋名單，每日限量溫體牛！清澈大骨湯底帶有水果甘甜，厚切牛肉稍微燙過即上桌，軟嫩滑順。',
+                signature: '高級牛肉湯、高麗菜炒牛肉',
+                address: '台南市中西區保安路41號',
+                hours: '04:00 - 12:00 (賣完為止)'
+            }
+        ];
+
+        // --- State Management ---
+        let favorites = JSON.parse(localStorage.getItem('tainan_food_favs')) || [];
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let showFavoritesOnly = false;
+        let selectedFoodForModal = null;
+
+        // --- App Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards();
+            updateFavBadge();
+            trackGAEvent('page_load', 'System', 'Home Loaded');
+        });
+
+        // --- Render Food Cards Function ---
+        function renderCards() {
+            const grid = document.getElementById('foodGrid');
+            const emptyView = document.getElementById('emptyView');
+            const countText = document.getElementById('resultCount');
+
+            // Filtering logic
+            let filtered = foodData.filter(item => {
+                const matchesCategory = (currentCategory === 'all') || (item.category === currentCategory);
+                const matchesSearch = item.title.includes(searchQuery) || 
+                                      item.district.includes(searchQuery) || 
+                                      item.desc.includes(searchQuery) ||
+                                      item.signature.includes(searchQuery);
+                const matchesFav = !showFavoritesOnly || favorites.includes(item.id);
+                return matchesCategory && matchesSearch && matchesFav;
+            });
+
+            countText.innerText = `共 ${filtered.length} 間熱門店家`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyView.classList.remove('hidden');
+                return;
+            } else {
+                emptyView.classList.add('hidden');
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const isFav = favorites.includes(item.id);
+                return `
+                    <div class="bg-white rounded-3xl overflow-hidden custom-shadow border border-amber-900/5 group hover:-translate-y-1 transition-all duration-300 flex flex-col h-full">
+                        <div class="relative h-48 overflow-hidden bg-gray-100">
+                            <img 
+                                src="${item.image}" 
+                                alt="${item.title}" 
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80'"
+                            >
+                            <span class="absolute top-3 left-3 bg-tainan-dark/80 backdrop-blur-md text-amber-300 text-xs font-semibold px-2.5 py-1 rounded-full border border-amber-300/20">
+                                ${item.district}
+                            </span>
+                            <button 
+                                onclick="toggleFavorite('${item.id}', event)" 
+                                class="absolute top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-md rounded-full flex items-center justify-center shadow-md text-gray-400 hover:text-tainan-red transition"
+                                title="收藏店家"
+                            >
+                                <i class="${isFav ? 'fa-solid text-tainan-red' : 'fa-regular'} fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="p-5 flex flex-col flex-grow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-tainan-red bg-red-50 px-2 py-0.5 rounded">
+                                    ${item.categoryName}
+                                </span>
+                                <div class="flex items-center text-amber-500 text-xs font-bold">
+                                    <i class="fa-solid fa-star mr-1"></i>${item.rating}
+                                </div>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-tainan-dark mb-2 group-hover:text-tainan-red transition-colors">
+                                ${item.title}
+                            </h3>
+                            <p class="text-gray-500 text-xs line-clamp-2 mb-4 leading-relaxed flex-grow">
+                                ${item.desc}
+                            </p>
+                            <button 
+                                onclick="openModal('${item.id}')" 
+                                class="w-full bg-tainan-cream border border-amber-900/15 hover:bg-tainan-red hover:text-white text-tainan-dark font-semibold py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-1 mt-auto"
+                            >
+                                查看詳細與地圖 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Category Filter Handler ---
+        function filterCategory(cat, btnElement) {
+            currentCategory = cat;
+            showFavoritesOnly = false;
+
+            // Update UI Tab States
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-tainan-red', 'text-white', 'active');
+                btn.classList.add('bg-white', 'text-tainan-dark');
+            });
+            btnElement.classList.remove('bg-white', 'text-tainan-dark');
+            btnElement.classList.add('bg-tainan-red', 'text-white', 'active');
+
+            document.getElementById('sectionTitle').innerText = 
+                cat === 'all' ? '精選台南美食' : `${btnElement.innerText.trim()} 清單`;
+
+            renderCards();
+
+            // GA4 Event Trigger
+            trackGAEvent('select_category', 'Filter', cat);
+        }
+
+        // --- Search Functions ---
+        function handleSearch() {
+            const input = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            searchQuery = input.value.trim();
+
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            renderCards();
+
+            if (searchQuery.length > 2) {
+                trackGAEvent('search_food', 'Search', searchQuery);
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            searchQuery = '';
+            renderCards();
+        }
+
+        function resetFilters() {
+            clearSearch();
+            const firstTab = document.querySelector('.category-btn');
+            filterCategory('all', firstTab);
+        }
+
+        // --- Favorite Toggle Handler ---
+        function toggleFavorite(id, event) {
+            event.stopPropagation();
+            const index = favorites.indexOf(id);
+            const foodItem = foodData.find(f => f.id === id);
+
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast(`已取消收藏「${foodItem.title}」`);
+                trackGAEvent('remove_favorite', 'UserAction', foodItem.title);
+            } else {
+                favorites.push(id);
+                showToast(`已收藏「${foodItem.title}」`);
+                trackGAEvent('add_favorite', 'UserAction', foodItem.title);
+            }
+
+            localStorage.setItem('tainan_food_favs', JSON.stringify(favorites));
+            updateFavBadge();
+            renderCards();
+        }
+
+        function updateFavBadge() {
+            const badge = document.getElementById('favCountBadge');
+            badge.innerText = favorites.length;
+            if (favorites.length > 0) {
+                badge.classList.remove('opacity-0');
+            } else {
+                badge.classList.add('opacity-0');
+            }
+        }
+
+        function toggleFavoritesView() {
+            showFavoritesOnly = !showFavoritesOnly;
+            const title = document.getElementById('sectionTitle');
+            if (showFavoritesOnly) {
+                title.innerText = '我的收藏美食';
+                trackGAEvent('view_favorites', 'UserAction');
+            } else {
+                title.innerText = '精選台南美食';
+            }
+            renderCards();
+        }
+
+        // --- Modal Logic ---
+        function openModal(id) {
+            const item = foodData.find(f => f.id === id);
+            if (!item) return;
+
+            selectedFoodForModal = item;
+
+            document.getElementById('modalImg').src = item.image;
+            document.getElementById('modalTitle').innerText = item.title;
+            document.getElementById('modalCategory').innerText = item.categoryName;
+            document.getElementById('modalRating').innerText = item.rating;
+            document.getElementById('modalDistrict').innerText = item.district;
+            document.getElementById('modalDesc').innerText = item.desc;
+            document.getElementById('modalSignature').innerText = item.signature;
+            document.getElementById('modalAddress').innerText = item.address;
+            document.getElementById('modalHours').innerText = item.hours;
+            document.getElementById('modalMapBtn').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.title + ' ' + item.address)}`;
+
+            document.getElementById('detailModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // GA4 Event Trigger
+            trackGAEvent('view_item_detail', 'FoodModal', item.title);
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function copyAddress() {
+            if (selectedFoodForModal) {
+                navigator.clipboard.writeText(selectedFoodForModal.address).then(() => {
+                    showToast('已將地址複製至剪貼簿！');
+                    trackGAEvent('copy_address', 'UserAction', selectedFoodForModal.title);
+                }).catch(() => {
+                    showToast('複製失敗，請手動複製');
+                });
+            }
+        }
+
+        // --- Random Food Picker Logic ---
+        function openRandomPickerModal() {
+            document.getElementById('randomModal').classList.remove('hidden');
+            document.getElementById('randomDisplay').innerHTML = `
+                <span class="text-gray-400 text-sm">按下下方按鈕開始抽籤</span>
+            `;
+            trackGAEvent('open_random_picker', 'Feature');
+        }
+
+        function closeRandomModal() {
+            document.getElementById('randomModal').classList.add('hidden');
+        }
+
+        function spinRandomFood() {
+            const display = document.getElementById('randomDisplay');
+            let counter = 0;
+            const maxSpins = 15;
+
+            const interval = setInterval(() => {
+                const randomItem = foodData[Math.floor(Math.random() * foodData.length)];
+                display.innerHTML = `
+                    <span class="text-xs font-bold text-tainan-red mb-1">${randomItem.district} · ${randomItem.categoryName}</span>
+                    <h4 class="font-serif text-xl font-bold text-tainan-dark">${randomItem.title}</h4>
+                `;
+                counter++;
+
+                if (counter >= maxSpins) {
+                    clearInterval(interval);
+                    const finalChoice = foodData[Math.floor(Math.random() * foodData.length)];
+                    display.innerHTML = `
+                        <span class="text-xs font-bold text-tainan-red bg-red-100 px-2 py-0.5 rounded mb-1">🎉 命定美食決策！</span>
+                        <h4 class="font-serif text-2xl font-bold text-tainan-dark my-1">${finalChoice.title}</h4>
+                        <button onclick="closeRandomModal(); openModal('${finalChoice.id}');" class="text-xs text-tainan-red underline font-bold mt-2">
+                            立即查看店家詳情 →
+                        </button>
+                    `;
+                    trackGAEvent('random_pick_result', 'Feature', finalChoice.title);
+                }
+            }, 100);
+        }
+
+        // --- Toast System ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.innerText = msg;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- 處理來自 manifest.json shortcuts 的動作參數 ---
+        (function handleShortcutAction() {
+            const params = new URLSearchParams(window.location.search);
+            const action = params.get('action');
+            window.addEventListener('DOMContentLoaded', () => {
+                if (action === 'random') {
+                    openRandomPickerModal();
+                } else if (action === 'favorites') {
+                    toggleFavoritesView();
+                }
+            });
+        })();
+    </script>
+
+    <!-- ===== PWA: Service Worker 註冊 + 安裝提示 ===== -->
+    <script>
+        // 註冊 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker
+                    .register('sw.js')
+                    .then((reg) => {
+                        console.log('[PWA] Service Worker 註冊成功:', reg.scope);
+
+                        // 偵測到新版本時，提示使用者更新
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            if (!newWorker) return;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    showToast('發現新版本，重新整理即可更新內容');
+                                }
+                            });
+                        });
+                    })
+                    .catch((err) => {
+                        console.warn('[PWA] Service Worker 註冊失敗:', err);
+                    });
+            });
+        }
+
+        // 監聽瀏覽器的安裝提示事件（Android/Desktop Chrome 等）
+        let deferredInstallPrompt = null;
+        const installBtn = document.getElementById('installAppBtn');
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            installBtn.classList.remove('hidden');
+            installBtn.classList.add('flex');
+            if (typeof trackGAEvent === 'function') {
+                trackGAEvent('pwa_install_prompt_shown', 'PWA');
+            }
+        });
+
+        function installPWA() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then((choice) => {
+                if (typeof trackGAEvent === 'function') {
+                    trackGAEvent('pwa_install_choice', 'PWA', choice.outcome);
+                }
+                if (choice.outcome === 'accepted') {
+                    showToast('感謝安裝！可從主畫面直接開啟府城饕客地圖 🎉');
+                }
+                deferredInstallPrompt = null;
+                installBtn.classList.add('hidden');
+                installBtn.classList.remove('flex');
+            });
+        }
+
+        // 應用程式已安裝完成
+        window.addEventListener('appinstalled', () => {
+            installBtn.classList.add('hidden');
+            installBtn.classList.remove('flex');
+            if (typeof trackGAEvent === 'function') {
+                trackGAEvent('pwa_installed', 'PWA');
+            }
+        });
+    </script>
+</body>
+</html>
